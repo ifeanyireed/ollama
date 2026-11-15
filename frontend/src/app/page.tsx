@@ -46,12 +46,12 @@ export default function Home() {
     },
   ]);
   const [selectedAgent, setSelectedAgent] = useState("research_coordinator");
-  const [activeModel, setActiveModel] = useState("qwen3.8:27b");
+  const [activeModel, setActiveModel] = useState("qwen3.5:9b");
   const [systemStatus, setSystemStatus] = useState({
     status: "ok",
     database: "ok",
     ollama: "ok",
-    defaultModel: "qwen3.8:27b",
+    defaultModel: "qwen3.5:9b",
   });
 
   const apiBaseUrl = typeof window !== "undefined"

@@ -124,7 +124,7 @@ export const SystemTelemetry = ({ apiBaseUrl }: SystemTelemetryProps) => {
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--nexa-text-muted)]">Installed Model:</span>
-              <strong className="text-[#0069FF]">{healthData?.default_model || "qwen3.8:27b"}</strong>
+              <strong className="text-[#0069FF]">{healthData?.default_model || "qwen3.5:9b"}</strong>
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--nexa-text-muted)]">Concurrency Gate:</span>

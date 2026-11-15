@@ -41,7 +41,7 @@ func Load() *Config {
 		DBName:         getEnv("DB_NAME", "local_ai"),
 		DBSSLMode:      getEnv("DB_SSLMODE", "disable"),
 		OllamaBaseURL:  getEnv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
-		DefaultModel:   getEnv("DEFAULT_MODEL", "qwen3.8:27b"),
+		DefaultModel:   getEnv("DEFAULT_MODEL", "qwen3.5:9b"),
 		StorageDir:     getEnv("STORAGE_DIR", "./storage"),
 		LogDir:         getEnv("LOG_DIR", "./logs"),
 		BackupDir:      getEnv("BACKUP_DIR", "./backups"),
