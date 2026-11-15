@@ -1,0 +1,8 @@
+FROM qwen3.5:9b
+
+# Set realistic context window (16k tokens)
+# 16,384 tokens takes ~8.5GB total RAM (model + KV cache), fitting well within 16GB RAM
+PARAMETER num_ctx 16384
+
+# Optional: set temperature for coding accuracy
+PARAMETER temperature 0.2
