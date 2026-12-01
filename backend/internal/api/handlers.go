@@ -187,6 +187,45 @@ type ChatPayload struct {
 	AgentID        string  `json:"agent_id"`
 	Message        string  `json:"message"`
 	Model          string  `json:"model,omitempty"`
+	Think          *bool   `json:"think,omitempty"`
+	Context        string  `json:"context,omitempty"`
+}
+
+func (s *Server) getJobsSummary() string {
+	candidates := []string{"./jobs", "../jobs", "../../jobs"}
+	var jobsPath string
+	for _, c := range candidates {
+		if fi, err := os.Stat(c); err == nil && fi.IsDir() {
+			jobsPath = c
+			break
+		}
+	}
+	if jobsPath == "" {
+		return ""
+	}
+
+	entries, err := os.ReadDir(jobsPath)
+	if err != nil {
+		return ""
+	}
+
+	var fileList []string
+	for _, e := range entries {
+		if e.IsDir() || strings.HasPrefix(e.Name(), ".") {
+			continue
+		}
+		info, err := e.Info()
+		if err != nil {
+			continue
+		}
+		sizeMB := float64(info.Size()) / (1024 * 1024)
+		fileList = append(fileList, fmt.Sprintf("- %s (%.2f MB)", e.Name(), sizeMB))
+	}
+
+	if len(fileList) == 0 {
+		return ""
+	}
+	return strings.Join(fileList, "\n")
 }
 
 func (s *Server) HandleChat(w http.ResponseWriter, r *http.Request) {
@@ -204,12 +243,29 @@ func (s *Server) HandleChat(w http.ResponseWriter, r *http.Request) {
 	err := s.db.Pool.QueryRow(r.Context(), `
 		SELECT system_prompt FROM agent_definitions WHERE id = $1
 	`, payload.AgentID).Scan(&systemPrompt)
-	if err != nil {
+	if err != nil || systemPrompt == "" {
 		systemPrompt = "You are a helpful AI research assistant."
+	}
+
+	// Enrich system prompt with available files in jobs/ repository
+	jobsSummary := s.getJobsSummary()
+	if jobsSummary != "" {
+		systemPrompt += "\n\n### DATA REPOSITORY (Files in jobs/ directory):\n" +
+			"The system has access to Nigerian school directory files stored locally in the jobs/ folder:\n" +
+			jobsSummary + "\n" +
+			"When the user refers to uploaded school data or CSV files, acknowledge visibility of these datasets."
+	}
+
+	// Enrich system prompt with active client uploaded records
+	if payload.Context != "" {
+		systemPrompt += "\n\n### ACTIVE CLIENT DATASET (Uploaded Records in Research & Enrichment Workspace):\n" +
+			payload.Context + "\n" +
+			"You HAVE full visibility into the active dataset above. Reference and analyze these schools directly when answering the user."
 	}
 
 	ollamaReq := ollama.ChatRequest{
 		Model: payload.Model,
+		Think: payload.Think,
 		Messages: []ollama.ChatMessage{
 			{Role: "system", Content: systemPrompt},
 			{Role: "user", Content: payload.Message},
@@ -245,9 +301,28 @@ func (s *Server) HandleChatStream(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var systemPrompt string
-	_ = s.db.Pool.QueryRow(r.Context(), `
+	err := s.db.Pool.QueryRow(r.Context(), `
 		SELECT system_prompt FROM agent_definitions WHERE id = $1
 	`, payload.AgentID).Scan(&systemPrompt)
+	if err != nil || systemPrompt == "" {
+		systemPrompt = "You are a helpful AI research assistant."
+	}
+
+	// Enrich system prompt with available files in jobs/ repository
+	jobsSummary := s.getJobsSummary()
+	if jobsSummary != "" {
+		systemPrompt += "\n\n### DATA REPOSITORY (Files in jobs/ directory):\n" +
+			"The system has access to Nigerian school directory files stored locally in the jobs/ folder:\n" +
+			jobsSummary + "\n" +
+			"When the user refers to uploaded school data or CSV files, acknowledge visibility of these datasets."
+	}
+
+	// Enrich system prompt with active client uploaded records
+	if payload.Context != "" {
+		systemPrompt += "\n\n### ACTIVE CLIENT DATASET (Uploaded Records in Research & Enrichment Workspace):\n" +
+			payload.Context + "\n" +
+			"You HAVE full visibility into the active dataset above. Reference and analyze these schools directly when answering the user."
+	}
 
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
@@ -261,13 +336,14 @@ func (s *Server) HandleChatStream(w http.ResponseWriter, r *http.Request) {
 
 	ollamaReq := ollama.ChatRequest{
 		Model: payload.Model,
+		Think: payload.Think,
 		Messages: []ollama.ChatMessage{
 			{Role: "system", Content: systemPrompt},
 			{Role: "user", Content: payload.Message},
 		},
 	}
 
-	err := s.ollama.StreamChat(r.Context(), ollamaReq, func(chunk string) error {
+	err = s.ollama.StreamChat(r.Context(), ollamaReq, func(chunk string) error {
 		data, _ := json.Marshal(map[string]string{"chunk": chunk})
 		fmt.Fprintf(w, "data: %s\n\n", string(data))
 		flusher.Flush()
@@ -695,6 +771,108 @@ func (s *Server) HandleListResearchRecords(w http.ResponseWriter, r *http.Reques
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{"records": records})
+}
+
+type IngestRecordsPayload struct {
+	Records []struct {
+		EntityName         string  `json:"entity_name"`
+		Location           *string `json:"location,omitempty"`
+		State              *string `json:"state,omitempty"`
+		Category           *string `json:"category,omitempty"`
+		OfficialWebsite    *string `json:"official_website,omitempty"`
+		Email              *string `json:"email,omitempty"`
+		Phone              *string `json:"phone,omitempty"`
+		PhysicalAddress    *string `json:"physical_address,omitempty"`
+		HeadOfInstitution  *string `json:"head_of_institution,omitempty"`
+		Proprietor         *string `json:"proprietor,omitempty"`
+		ConfidenceScore    float64 `json:"confidence_score"`
+		VerificationStatus string  `json:"verification_status"`
+	} `json:"records"`
+}
+
+func (s *Server) HandleIngestResearchRecords(w http.ResponseWriter, r *http.Request) {
+	var payload IngestRecordsPayload
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		http.Error(w, `{"error":"invalid payload"}`, http.StatusBadRequest)
+		return
+	}
+
+	var projectID string
+	err := s.db.Pool.QueryRow(r.Context(), `SELECT id FROM research_projects WHERE project_type = 'school_enrichment' LIMIT 1`).Scan(&projectID)
+	if err != nil {
+		_ = s.db.Pool.QueryRow(r.Context(), `
+			INSERT INTO research_projects (title, description, project_type, status)
+			VALUES ('National School Directory', 'Ingested school records from jobs CSV repository', 'school_enrichment', 'active')
+			RETURNING id
+		`).Scan(&projectID)
+	}
+
+	count := 0
+	for _, rec := range payload.Records {
+		if rec.EntityName == "" {
+			continue
+		}
+		status := rec.VerificationStatus
+		if status == "" {
+			status = "not_verified"
+		}
+		_, err := s.db.Pool.Exec(r.Context(), `
+			INSERT INTO research_records (
+				project_id, entity_name, location, state, category,
+				official_website, email, phone, physical_address,
+				head_of_institution, proprietor, confidence_score, verification_status
+			) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+		`, projectID, rec.EntityName, rec.Location, rec.State, rec.Category,
+			rec.OfficialWebsite, rec.Email, rec.Phone, rec.PhysicalAddress,
+			rec.HeadOfInstitution, rec.Proprietor, rec.ConfidenceScore, status)
+		if err == nil {
+			count++
+		}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"success":  true,
+		"ingested": count,
+	})
+}
+
+func (s *Server) HandleListJobsFiles(w http.ResponseWriter, r *http.Request) {
+	candidates := []string{"./jobs", "../jobs", "../../jobs"}
+	var jobsPath string
+	for _, c := range candidates {
+		if fi, err := os.Stat(c); err == nil && fi.IsDir() {
+			jobsPath = c
+			break
+		}
+	}
+
+	var files []map[string]interface{}
+	if jobsPath != "" {
+		entries, _ := os.ReadDir(jobsPath)
+		for _, e := range entries {
+			if e.IsDir() || strings.HasPrefix(e.Name(), ".") {
+				continue
+			}
+			info, err := e.Info()
+			if err != nil {
+				continue
+			}
+			files = append(files, map[string]interface{}{
+				"filename": e.Name(),
+				"size_mb":  float64(info.Size()) / (1024 * 1024),
+				"path":     filepath.Join(jobsPath, e.Name()),
+			})
+		}
+	}
+	if files == nil {
+		files = []map[string]interface{}{}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"files": files,
+	})
 }
 
 func getDiskFree() string {

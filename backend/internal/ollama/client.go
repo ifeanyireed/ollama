@@ -46,6 +46,7 @@ type ChatRequest struct {
 	System      string                 `json:"system,omitempty"`
 	Temperature *float64               `json:"temperature,omitempty"`
 	Options     map[string]interface{} `json:"options,omitempty"`
+	Think       *bool                  `json:"think,omitempty"`
 }
 
 type ChatResponse struct {
@@ -137,6 +138,10 @@ func (c *Client) Chat(ctx context.Context, req ChatRequest) (*ChatResponse, erro
 	if req.Model == "" {
 		req.Model = c.GetActiveModel()
 	}
+	if req.Think == nil {
+		noThink := false
+		req.Think = &noThink
+	}
 	req.Stream = false
 
 	body, err := json.Marshal(req)
@@ -184,6 +189,10 @@ func (c *Client) StreamChat(ctx context.Context, req ChatRequest, chunkHandler f
 
 	if req.Model == "" {
 		req.Model = c.GetActiveModel()
+	}
+	if req.Think == nil {
+		noThink := false
+		req.Think = &noThink
 	}
 	req.Stream = true
 

@@ -38,7 +38,7 @@ export const NexaButton = React.forwardRef<HTMLButtonElement, NexaButtonProps>(
         whileTap={{ scale: 0.98 }}
         transition={{ duration: 0.15 }}
         className={cn(
-          "relative flex items-center justify-center gap-2 rounded-xl font-medium transition-all focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30 disabled:opacity-50 disabled:cursor-not-allowed select-none",
+          "relative flex items-center justify-center gap-2 rounded-full font-medium transition-all focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30 disabled:opacity-50 disabled:cursor-not-allowed select-none",
           variants[variant],
           sizes[size],
           className

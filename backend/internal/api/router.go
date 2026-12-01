@@ -16,7 +16,7 @@ func (s *Server) Routes() http.Handler {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
 	r.Use(middleware.Recoverer)
-	r.Use(middleware.Timeout(120 * time.Second))
+	r.Use(middleware.Timeout(10 * time.Minute))
 
 	// CORS for Local Next.js UI & Multi-device Safari clients (iPhone / 2015 MacBook)
 	r.Use(cors.Handler(cors.Options{
@@ -58,6 +58,10 @@ func (s *Server) Routes() http.Handler {
 		// Research & Projects
 		r.Get("/research/projects", s.HandleListResearchProjects)
 		r.Get("/research/records", s.HandleListResearchRecords)
+		r.Post("/research/ingest", s.HandleIngestResearchRecords)
+
+		// Repository & Jobs Data Files
+		r.Get("/jobs/files", s.HandleListJobsFiles)
 	})
 
 	return r

@@ -40,7 +40,7 @@ export const NexaNav = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand & Status */}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0069FF] to-[#257CFF] flex items-center justify-center text-white shadow-md shadow-[#0069FF]/20">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#0069FF] to-[#257CFF] flex items-center justify-center text-white shadow-md shadow-[#0069FF]/20">
             <Cpu className="w-5 h-5" />
           </div>
           <div>
@@ -63,7 +63,7 @@ export const NexaNav = ({
         </div>
 
         {/* Tab Navigation */}
-        <nav className="hidden md:flex items-center gap-1 bg-[var(--nexa-bg-base)] p-1 rounded-xl border border-[var(--nexa-border)]">
+        <nav className="hidden md:flex items-center gap-1 bg-[var(--nexa-bg-base)] p-1 rounded-full border border-[var(--nexa-border)]">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -71,7 +71,7 @@ export const NexaNav = ({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                   isActive
                     ? "bg-[var(--nexa-bg-surface)] text-[#0069FF] shadow-sm font-semibold"
                     : "text-[var(--nexa-text-secondary)] hover:text-[var(--nexa-text-primary)] hover:bg-[var(--nexa-bg-surface)]/50"
@@ -97,7 +97,7 @@ export const NexaNav = ({
 
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-xl text-[var(--nexa-text-muted)] hover:text-[var(--nexa-text-primary)] hover:bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full text-[var(--nexa-text-muted)] hover:text-[var(--nexa-text-primary)] hover:bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] transition-colors"
             title="Toggle Theme"
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -114,7 +114,7 @@ export const NexaNav = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-md text-[10px] ${
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-[10px] ${
                 isActive ? "text-[#0069FF] font-bold" : "text-[var(--nexa-text-muted)]"
               }`}
             >

@@ -164,7 +164,7 @@ export const SystemTelemetry = ({ apiBaseUrl }: SystemTelemetryProps) => {
           <p className="text-xs text-[var(--nexa-text-muted)]">
             To connect from your 2015 MacBook Air (macOS Monterey) or iPhone without terminal access, ensure both devices are on the same local Wi-Fi, then visit:
           </p>
-          <div className="p-2.5 rounded-xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] font-mono text-xs text-[#0069FF] select-all">
+          <div className="p-2.5 rounded-full px-5 bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] font-mono text-xs text-[#0069FF] select-all text-center">
             http://&lt;YOUR-MACBOOK-LOCAL-IP&gt;:3000
           </div>
         </NexaCard>

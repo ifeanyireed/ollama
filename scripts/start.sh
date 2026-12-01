@@ -33,14 +33,14 @@ echo "✓ Ollama AI runtime is online."
 echo "[3/4] Starting Go Backend on port 8000..."
 cd "$ROOT_DIR/backend"
 mkdir -p logs bin storage backups storage/voice
-if [ ! -f "bin/server" ] || [ cmd/server/main.go -nt bin/server ]; then
+if [ ! -f "bin/server" ] || [ -n "$(find . -name "*.go" -newer bin/server 2>/dev/null)" ]; then
     echo "Compiling latest Go binary..."
     go build -o bin/server ./cmd/server
 fi
 
 # Run in background if not already running
 if ! lsof -i :8000 >/dev/null 2>&1; then
-    ./bin/server > logs/server.log 2>&1 &
+    nohup ./bin/server > logs/server.log 2>&1 &
     SERVER_PID=$!
     echo $SERVER_PID > logs/server.pid
     echo "✓ Go Backend running (PID: $SERVER_PID, Port: 8000)."
@@ -53,7 +53,7 @@ echo "[4/4] Starting Frontend UI on port 3000..."
 cd "$ROOT_DIR/frontend"
 mkdir -p "$ROOT_DIR/backend/logs"
 if ! lsof -i :3000 >/dev/null 2>&1; then
-    npm run dev > "$ROOT_DIR/backend/logs/frontend.log" 2>&1 &
+    nohup npm run dev > "$ROOT_DIR/backend/logs/frontend.log" 2>&1 &
     FRONTEND_PID=$!
     echo $FRONTEND_PID > "$ROOT_DIR/backend/logs/frontend.pid"
     echo "✓ Frontend running (PID: $FRONTEND_PID, Port: 3000)."

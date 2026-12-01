@@ -145,7 +145,7 @@ export const TaskDashboard = ({ apiBaseUrl }: TaskDashboardProps) => {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="e.g. Abuja Private Secondary Schools Web Enrichment Sweep"
-                className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-xl px-3 py-2 text-sm text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30"
+                className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-full px-4 py-2 text-sm text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30"
               />
             </div>
             <div>
@@ -153,7 +153,7 @@ export const TaskDashboard = ({ apiBaseUrl }: TaskDashboardProps) => {
               <select
                 value={newType}
                 onChange={(e) => setNewType(e.target.value)}
-                className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-xl px-3 py-2 text-sm text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30"
+                className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-full px-4 py-2 text-sm text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30"
               >
                 <option value="school_enrichment">School Enrichment & Verification</option>
                 <option value="academic_research">Academic Topic Research</option>
@@ -193,7 +193,7 @@ export const TaskDashboard = ({ apiBaseUrl }: TaskDashboardProps) => {
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--nexa-text-muted)]">
                   <span>Type: <strong className="text-[var(--nexa-text-secondary)]">{task.task_type}</strong></span>
                   <span>Agent: <strong className="text-[#0069FF]">{task.agent_id}</strong></span>
-                  <span>Created: {new Date(task.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                  <span suppressHydrationWarning>Created: {new Date(task.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                 </div>
               </div>
 

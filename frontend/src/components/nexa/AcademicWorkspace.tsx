@@ -5,6 +5,7 @@ import { BookOpen, FileText, CheckCircle2, AlertCircle, Download, Sparkles, Send
 import { NexaCard } from "./NexaCard";
 import { NexaBadge } from "./NexaBadge";
 import { NexaButton } from "./NexaButton";
+import { MarkdownRenderer } from "./MarkdownRenderer";
 
 interface AcademicWorkspaceProps {
   apiBaseUrl: string;
@@ -142,7 +143,7 @@ Ask two students to solve at the chalkboard:
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-xl px-3 py-2 text-xs text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30 font-medium"
+            className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-full px-4 py-2 text-xs text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30 font-medium"
           />
         </div>
 
@@ -152,7 +153,7 @@ Ask two students to solve at the chalkboard:
             type="text"
             value={gradeLevel}
             onChange={(e) => setGradeLevel(e.target.value)}
-            className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-xl px-3 py-2 text-xs text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30 font-medium"
+            className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-full px-4 py-2 text-xs text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30 font-medium"
           />
         </div>
 
@@ -162,13 +163,13 @@ Ask two students to solve at the chalkboard:
             type="text"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-xl px-3 py-2 text-xs text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30 font-medium"
+            className="mt-1 w-full bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-full px-4 py-2 text-xs text-[var(--nexa-text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0069FF]/30 font-medium"
           />
         </div>
 
         <div>
           <label className="text-[11px] font-semibold text-[var(--nexa-text-secondary)] uppercase">Curriculum Framework</label>
-          <div className="mt-1 flex items-center justify-between bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-xl px-3 py-2 text-xs font-semibold text-[#0069FF]">
+          <div className="mt-1 flex items-center justify-between bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] rounded-full px-4 py-2 text-xs font-semibold text-[#0069FF]">
             <span>{curriculumStandard}</span>
             <NexaBadge variant="verified" size="sm">Active</NexaBadge>
           </div>
@@ -179,7 +180,7 @@ Ask two students to solve at the chalkboard:
       <div className="flex items-center gap-2 border-b border-[var(--nexa-border)] pb-2">
         <button
           onClick={() => setActiveSubTab("lesson")}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
             activeSubTab === "lesson"
               ? "bg-[#0069FF] text-white"
               : "text-[var(--nexa-text-secondary)] hover:bg-[var(--nexa-bg-base)]"
@@ -190,7 +191,7 @@ Ask two students to solve at the chalkboard:
         </button>
         <button
           onClick={() => setActiveSubTab("audit")}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
             activeSubTab === "audit"
               ? "bg-[#0069FF] text-white"
               : "text-[var(--nexa-text-secondary)] hover:bg-[var(--nexa-bg-base)]"
@@ -204,9 +205,7 @@ Ask two students to solve at the chalkboard:
       {/* Sub Tab Content */}
       {activeSubTab === "lesson" && (
         <NexaCard padding="lg" className="border border-[var(--nexa-border)]">
-          <pre className="font-mono text-xs whitespace-pre-wrap leading-relaxed text-[var(--nexa-text-primary)]">
-            {sampleLessonNote}
-          </pre>
+          <MarkdownRenderer content={sampleLessonNote} />
         </NexaCard>
       )}
 
@@ -228,32 +227,40 @@ Ask two students to solve at the chalkboard:
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#0E9F6E] shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] flex items-start gap-3">
+              <div className="w-7 h-7 rounded-full bg-[#0E9F6E]/10 border border-[#0E9F6E]/20 flex items-center justify-center shrink-0 mt-0.5">
+                <CheckCircle2 className="w-4 h-4 text-[#0E9F6E]" />
+              </div>
               <div>
                 <strong className="text-[var(--nexa-text-primary)]">Curriculum Alignment:</strong>
                 <p className="text-[var(--nexa-text-muted)] mt-0.5">Complies fully with JSS 1 Term 1 NERDC scheme of work on fractions and LCM.</p>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#0E9F6E] shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] flex items-start gap-3">
+              <div className="w-7 h-7 rounded-full bg-[#0E9F6E]/10 border border-[#0E9F6E]/20 flex items-center justify-center shrink-0 mt-0.5">
+                <CheckCircle2 className="w-4 h-4 text-[#0E9F6E]" />
+              </div>
               <div>
                 <strong className="text-[var(--nexa-text-primary)]">Age Appropriateness:</strong>
                 <p className="text-[var(--nexa-text-muted)] mt-0.5">Vocabulary, pacing, and visual aids calibrated for ages 11 - 12.</p>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#0E9F6E] shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] flex items-start gap-3">
+              <div className="w-7 h-7 rounded-full bg-[#0E9F6E]/10 border border-[#0E9F6E]/20 flex items-center justify-center shrink-0 mt-0.5">
+                <CheckCircle2 className="w-4 h-4 text-[#0E9F6E]" />
+              </div>
               <div>
                 <strong className="text-[var(--nexa-text-primary)]">Pedagogical Structure:</strong>
                 <p className="text-[var(--nexa-text-muted)] mt-0.5">Contains teacher activities, student activities, step-by-step examples, evaluation, and take-home assignment.</p>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#0E9F6E] shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] flex items-start gap-3">
+              <div className="w-7 h-7 rounded-full bg-[#0E9F6E]/10 border border-[#0E9F6E]/20 flex items-center justify-center shrink-0 mt-0.5">
+                <CheckCircle2 className="w-4 h-4 text-[#0E9F6E]" />
+              </div>
               <div>
                 <strong className="text-[var(--nexa-text-primary)]">Zero Hallucinations:</strong>
                 <p className="text-[var(--nexa-text-muted)] mt-0.5">All mathematical steps and LCM calculations verified accurate.</p>

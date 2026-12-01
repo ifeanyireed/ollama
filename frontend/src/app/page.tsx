@@ -54,9 +54,13 @@ export default function Home() {
     defaultModel: "qwen3.5:9b",
   });
 
-  const apiBaseUrl = typeof window !== "undefined"
-    ? `http://${window.location.hostname}:8000`
-    : "http://localhost:8000";
+  const [apiBaseUrl, setApiBaseUrl] = useState("http://localhost:8000");
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hostname) {
+      setApiBaseUrl(`http://${window.location.hostname}:8000`);
+    }
+  }, []);
 
   useEffect(() => {
     // Initial backend fetch
@@ -111,9 +115,9 @@ export default function Home() {
           setDarkMode={setDarkMode}
         />
 
-        {/* Dynamic Workspace Tabs */}
+        {/* Dynamic Workspace Tabs (Persistent DOM across tab switches) */}
         <main className="flex-1">
-          {activeTab === "assistant" && (
+          <div className={activeTab === "assistant" ? "block" : "hidden"}>
             <ChatWorkspace
               agents={agents}
               selectedAgent={selectedAgent}
@@ -122,15 +126,23 @@ export default function Home() {
               apiBaseUrl={apiBaseUrl}
               onOpenVoice={() => setIsVoiceOpen(true)}
             />
-          )}
+          </div>
 
-          {activeTab === "tasks" && <TaskDashboard apiBaseUrl={apiBaseUrl} />}
+          <div className={activeTab === "tasks" ? "block" : "hidden"}>
+            <TaskDashboard apiBaseUrl={apiBaseUrl} />
+          </div>
 
-          {activeTab === "schools" && <ResearchWorkspace apiBaseUrl={apiBaseUrl} />}
+          <div className={activeTab === "schools" ? "block" : "hidden"}>
+            <ResearchWorkspace apiBaseUrl={apiBaseUrl} />
+          </div>
 
-          {activeTab === "academic" && <AcademicWorkspace apiBaseUrl={apiBaseUrl} />}
+          <div className={activeTab === "academic" ? "block" : "hidden"}>
+            <AcademicWorkspace apiBaseUrl={apiBaseUrl} />
+          </div>
 
-          {activeTab === "system" && <SystemTelemetry apiBaseUrl={apiBaseUrl} />}
+          <div className={activeTab === "system" ? "block" : "hidden"}>
+            <SystemTelemetry apiBaseUrl={apiBaseUrl} />
+          </div>
         </main>
 
         {/* Executive Voice Assistant Floating HUD */}

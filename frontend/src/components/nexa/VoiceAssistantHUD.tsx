@@ -191,7 +191,7 @@ export const VoiceAssistantHUD = ({
             {/* Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-[var(--nexa-border)]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#0069FF]/10 flex items-center justify-center text-[#0069FF]">
+                <div className="w-8 h-8 rounded-full bg-[#0069FF]/10 flex items-center justify-center text-[#0069FF]">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
@@ -205,7 +205,7 @@ export const VoiceAssistantHUD = ({
               </div>
               <button
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-[var(--nexa-text-faint)] hover:text-[var(--nexa-text-primary)] hover:bg-[var(--nexa-bg-base)] transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-full text-[var(--nexa-text-faint)] hover:text-[var(--nexa-text-primary)] hover:bg-[var(--nexa-bg-base)] border border-[var(--nexa-border)] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -319,7 +319,7 @@ export const VoiceAssistantHUD = ({
                     key={idx}
                     disabled={isProcessing}
                     onClick={() => executeCommand(p)}
-                    className="text-[11px] px-2.5 py-1 rounded-lg bg-[var(--nexa-bg-base)] hover:bg-[#0069FF]/10 hover:text-[#0069FF] text-[var(--nexa-text-secondary)] border border-[var(--nexa-border)] transition-colors text-left"
+                    className="text-[11px] px-3 py-1 rounded-full bg-[var(--nexa-bg-base)] hover:bg-[#0069FF]/10 hover:text-[#0069FF] text-[var(--nexa-text-secondary)] border border-[var(--nexa-border)] transition-colors text-left"
                   >
                     {p}
                   </button>
